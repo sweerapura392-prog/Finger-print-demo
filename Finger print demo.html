@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Garage Service System</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+padding:40px;
+}
+
+.container{
+background:#1e293b;
+padding:30px;
+border-radius:15px;
+width:350px;
+margin:auto;
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+input{
+width:90%;
+padding:10px;
+margin:10px;
+border-radius:8px;
+border:none;
+}
+
+button{
+padding:12px 20px;
+margin:10px;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+}
+
+.login{
+background:#3b82f6;
+color:white;
+}
+
+.fingerprint{
+background:#22c55e;
+color:white;
+}
+
+.attendance{
+background:#f59e0b;
+color:white;
+}
+
+.logout{
+background:#ef4444;
+color:white;
+}
+
+#dashboard{
+display:none;
+}
+
+table{
+margin:auto;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+td,th{
+padding:10px 15px;
+border:1px solid white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container" id="login">
+
+<h2>Garage System Login</h2>
+
+<input id="user" placeholder="Username">
+
+<input id="pass" type="password" placeholder="Password">
+
+<br>
+
+<button class="login" onclick="passwordLogin()">Login</button>
+
+<button class="fingerprint" onclick="fingerLogin()">Login with Fingerprint</button>
+
+<p id="status"></p>
+
+</div>
+
+<div class="container" id="dashboard">
+
+<h2>Garage Dashboard</h2>
+
+<p>Employee Attendance</p>
+
+<button class="attendance" onclick="markAttendance()">Scan Fingerprint to Mark Present</button>
+
+<button class="logout" onclick="logout()">Logout</button>
+
+<table id="attendanceTable">
+
+<tr>
+<th>Name</th>
+<th>Date</th>
+<th>Time</th>
+</tr>
+
+</table>
+
+</div>
+
+<script>
+
+function passwordLogin(){
+
+let u=document.getElementById("user").value
+let p=document.getElementById("pass").value
+
+if(u=="admin" && p=="1234"){
+openDashboard()
+}else{
+document.getElementById("status").innerText="Wrong login"
+}
+
+}
+
+async function fingerLogin(){
+
+if(!window.PublicKeyCredential){
+alert("Fingerprint not supported")
+return
+}
+
+try{
+
+const challenge=new Uint8Array(32)
+window.crypto.getRandomValues(challenge)
+
+await navigator.credentials.get({
+publicKey:{
+challenge:challenge,
+timeout:60000,
+userVerification:"required"
+}
+})
+
+openDashboard()
+
+}catch(err){
+
+document.getElementById("status").innerText="Fingerprint failed"
+
+}
+
+}
+
+function openDashboard(){
+
+document.getElementById("login").style.display="none"
+document.getElementById("dashboard").style.display="block"
+
+}
+
+async function markAttendance(){
+
+try{
+
+const challenge=new Uint8Array(32)
+window.crypto.getRandomValues(challenge)
+
+await navigator.credentials.get({
+publicKey:{
+challenge:challenge,
+timeout:60000,
+userVerification:"required"
+}
+})
+
+let now=new Date()
+
+let row=document.createElement("tr")
+
+row.innerHTML=
+
+"<td>Employee</td>"+
+"<td>"+now.toLocaleDateString()+"</td>"+
+"<td>"+now.toLocaleTimeString()+"</td>"
+
+document.getElementById("attendanceTable").appendChild(row)
+
+alert("Attendance Marked")
+
+}catch(err){
+
+alert("Fingerprint failed")
+
+}
+
+}
+
+function logout(){
+
+location.reload()
+
+}
+
+</script>
+
+</body>
+</html>
